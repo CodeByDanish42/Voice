@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Voice Authentication</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  background: radial-gradient(circle at top, #1e293b, #020617);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* AUTH CARD */
+.card {
+  background: #020617;
+  width: 380px;
+  padding: 32px;
+  border-radius: 20px;
+  box-shadow: 0 30px 80px rgba(0,0,0,.8);
+  text-align: center;
+}
+
+h2 {
+  color: #e5e7eb;
+  margin-bottom: 8px;
+}
+
+p {
+  color: #94a3b8;
+  margin: 6px 0;
+}
+
+.phrase {
+  color: #f3f3f3;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+button {
+  background: linear-gradient(135deg,#414141,#4f46e5);
+  border: none;
+  padding: 14px 24px;
+  border-radius: 14px;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  box-shadow: 0 10px 30px rgba(99,102,241,.4);
+}
+
+#status {
+  margin-top: 20px;
+  font-weight: bold;
+}
+
+/* LOGIN SCREEN */
+.success {
+  display: none;
+  color: #22c55e;
+  font-size: 26px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card" id="authBox">
+  <h2>🔐 Voice Authentication</h2>
+  <p>Say clearly:</p>
+  <p class="phrase">"Khul ja "</p>
+  <button onclick="startAuth()">🎤 Verify Voice</button>
+  <p id="status"></p>
+</div>
+
+<div class="success" id="loginBox">
+  ✅ Logged In Successfully
+</div>
+
+<script>
+const correctPhrase = "Khul ja";
+
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if (!SpeechRecognition) {
+  alert("Speech recognition not supported in this browser");
+}
+
+const recognition = new SpeechRecognition();
+recognition.lang = "en-US";
+recognition.interimResults = false;
+recognition.continuous = false;
+
+function startAuth() {
+  document.getElementById("status").innerText = "🎙 Listening...";
+  recognition.start();
+}
+
+recognition.onresult = (event) => {
+  const spokenText = event.results[0][0].transcript
+    .toLowerCase()
+    .trim();
+
+  const confidence = event.results[0][0].confidence;
+
+  if (spokenText === correctPhrase && confidence > 0.70) {
+    document.getElementById("status").innerText =
+      "✅ Voice Verified";
+
+    setTimeout(() => {
+      document.getElementById("authBox").style.display = "none";
+      document.getElementById("loginBox").style.display = "block";
+    }, 800);
+
+  } else {
+    document.getElementById("status").innerText =
+      "❌ Voice not recognized";
+  }
+};
+
+recognition.onerror = () => {
+  document.getElementById("status").innerText =
+    "❌ Mic error, reload page";
+};
+</script>
+
+</body>
+</html>
